@@ -76,7 +76,7 @@ def export(path,objects,origin):
  path.write_text('\n'.join(out)+'\n')
 
 for plan in plans:
- polygon=np.array(plan['polygon'],float)[:-1];name=plan['name'];lo=np.floor(polygon.min(0)/96).astype(int)-1;hi=np.ceil(polygon.max(0)/96).astype(int)+1
+ polygon=np.array(plan['polygon'],float)[:-1];name=plan['name'];wall_bow_scale=plan.get('wall_bow_scale',1);lo=np.floor(polygon.min(0)/96).astype(int)-1;hi=np.ceil(polygon.max(0)/96).astype(int)+1
  coords=[Vector(p[:2]) for p in polygon];n0=len(coords);edges=[(i,(i+1)%n0) for i in range(n0)];grid={}
  for i in range(lo[0],hi[0]+1):
   for j in range(lo[1],hi[1]+1):grid[i,j]=len(coords);coords.append(Vector((i*96,j*96)))
@@ -124,7 +124,7 @@ for plan in plans:
  for i,n in vertex_normal.items():
   row=[i]
   for z,base in [(80,9),(160,19)]:
-   offset=base+6*math.sin(xy[i,0]/130+xy[i,1]/170);row.append(len(vv));vv.append((*(xy[i]+n*offset),z))
+   offset=wall_bow_scale*(base+6*math.sin(xy[i,0]/130+xy[i,1]/170));row.append(len(vv));vv.append((*(xy[i]+n*offset),z))
   row.append(i+N);rows[i]=row
  for (a,b),cap in zip(boundary,caps):
   if cap:continue
@@ -194,7 +194,7 @@ for plan in plans:
   p=(a+b)/2;n=na+nb;n/=max(np.linalg.norm(n),1e-9)
   if any(float(segment_distance(p,*line))<80 for line in caplines):continue
   if any(np.linalg.norm(p-q)<200 for q in light_positions):continue
-  mounted_offset=(19+6*math.sin(p[0]/130+p[1]/170))*(221.75-184)/(221.75-160)+3;center=p+n*mounted_offset;bpy.ops.mesh.primitive_uv_sphere_add(segments=10,ring_count=6,radius=1,location=(*center,184));glow=bpy.context.object;glow.name='Fungal_light_'+str(lights);glow.scale=(28,4,14);glow.rotation_euler.z=math.atan2(n[1],n[0])-math.pi/2;glow.data.materials.append(material('textures/kolonia/cave_fungus_light'));objects.append(glow);light_positions.append(p);last=travelled;lights+=1
+  mounted_offset=wall_bow_scale*(19+6*math.sin(p[0]/130+p[1]/170))*(221.75-184)/(221.75-160)+3;center=p+n*mounted_offset;bpy.ops.mesh.primitive_uv_sphere_add(segments=10,ring_count=6,radius=1,location=(*center,184));glow=bpy.context.object;glow.name='Fungal_light_'+str(lights);glow.scale=(28,4,14);glow.rotation_euler.z=math.atan2(n[1],n[0])-math.pi/2;glow.data.materials.append(material('textures/kolonia/cave_fungus_light'));objects.append(glow);light_positions.append(p);last=travelled;lights+=1
  bpy.context.view_layer.update();path=S/'models/kolonia'/('passage_'+name+'.obj');export(path,objects,plan['origin']);row=dict(name=name,model=path.name,triangles=sum(sum(len(p.vertices)-2 for p in ob.data.polygons) for ob in objects),lights=lights,quads=sum(sum(len(p.vertices)==4 for p in ob.data.polygons) for ob in objects));report.append(row);print(row,flush=True)
 D=S/'devassets/cave-passages';D.mkdir(parents=True,exist_ok=True);bpy.ops.wm.save_as_mainfile(filepath=str(D/'passages.blend'),compress=True);(W/'passage-collision.json').write_text(json.dumps(collision));(W/'passage-art-report.json').write_text(json.dumps(report,indent=2));print('PASSAGES COMPLETE',len(collision),'simple collision parts',flush=True)
 
