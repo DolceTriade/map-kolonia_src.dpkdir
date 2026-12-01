@@ -500,3 +500,18 @@ textures/kolonia/jj_cabinet_back
  physicalMap textures/kolonia/jj_cabinet_back_p
  }
 }
+
+textures/kolonia/bulkhead_glass
+{
+ qer_editorImage textures/kolonia/bulkhead_hex
+ qer_trans 0.95
+ surfaceparm trans
+ surfaceparm nolightmap
+ surfaceparm nomarks
+ {
+  map textures/kolonia/bulkhead_hex
+  glowMap textures/kolonia/bulkhead_hex_g
+  rgbGen identity
+  blendFunc blend
+ }
+}
